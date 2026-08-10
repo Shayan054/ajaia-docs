@@ -650,61 +650,83 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg);
+  background:
+    radial-gradient(620px circle at 50% 15%, rgba(20, 99, 86, 0.07), transparent 65%),
+    var(--bg);
   padding: 24px;
 }
 
 .account-picker__card {
   width: 100%;
-  max-width: 360px;
+  max-width: 400px;
   text-align: center;
+  position: relative;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
-  padding: 32px 28px 28px;
+  padding: 42px 34px 34px;
+}
+
+.account-picker__card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
 }
 
 .account-picker__logo {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  font-size: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 19px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 18px;
+  margin-bottom: 22px;
+  background: linear-gradient(155deg, var(--accent), var(--accent-hover));
+  box-shadow: 0 6px 14px rgba(20, 99, 86, 0.25);
 }
 
 .account-picker__card h1 {
-  font-size: 20px;
-  font-weight: 650;
+  font-size: 22px;
+  font-weight: 700;
   letter-spacing: -0.3px;
   color: var(--text);
-  margin: 0 0 24px;
+  margin: 0 0 28px;
 }
 
 .account-picker__list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .account-picker__option {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
+  gap: 12px;
+  padding: 13px 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--bg);
-  transition: border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease,
+    transform 0.15s ease;
 }
 
 .account-picker__option:hover:not(:disabled) {
-  border-color: var(--accent-border, var(--accent));
+  border-color: var(--accent);
   background: var(--accent-soft);
   box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.account-picker__option:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .account-picker__option:disabled {
@@ -712,12 +734,12 @@
 }
 
 .account-picker__avatar {
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: var(--text);
   color: var(--surface);
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -725,9 +747,19 @@
   flex-shrink: 0;
 }
 
+/* Distinct, deterministic avatar colors per demo account, drawn only from
+   the app's existing accent palette - not an arbitrary rainbow. */
+.account-picker__option:nth-child(1) .account-picker__avatar {
+  background: var(--accent);
+}
+
+.account-picker__option:nth-child(2) .account-picker__avatar {
+  background: var(--accent-secondary);
+}
+
 .account-picker__name {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--text);
 }
 
@@ -738,7 +770,7 @@
 }
 
 .account-picker__error {
-  margin: 16px 0 0;
+  margin: 18px 0 0;
   font-size: 13px;
   color: var(--danger);
 }
