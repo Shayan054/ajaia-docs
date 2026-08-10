@@ -10,22 +10,51 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Loads backend/.env if present. Safe to call even when the file doesn't
+# exist (e.g. in production, where real env vars are set by the host) -
+# it just silently does nothing.
+load_dotenv(BASE_DIR / '.env')
+
+
+def env_bool(name, default):
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def env_list(name, default=()):
+    value = os.environ.get(name)
+    if not value:
+        return list(default)
+    return [item.strip() for item in value.split(',') if item.strip()]
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-i3(+m_m%wd&mg6g1y*^g*ssj4y_6xd^s^n4!q-5rt57+_6incp'
+# Falls back to the original dev-only key so `runserver` keeps working with
+# no .env file. Production MUST set a real SECRET_KEY via the environment.
+SECRET_KEY = os.environ.get(
+    'SECRET_KEY', 'django-insecure-i3(+m_m%wd&mg6g1y*^g*ssj4y_6xd^s^n4!q-5rt57+_6incp'
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env_bool('DEBUG', True)
 
-ALLOWED_HOSTS = []
+# Empty ALLOWED_HOSTS + DEBUG=True already lets Django serve localhost/127.0.0.1,
+# so local dev needs no configuration here. Production sets ALLOWED_HOSTS
+# (e.g. the PythonAnywhere hostname) via the environment.
+ALLOWED_HOSTS = env_list('ALLOWED_HOSTS')
 
 
 # Application definition
@@ -132,13 +161,40 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+# Destination for `collectstatic` in production (e.g. PythonAnywhere's static
+# files mapping). Unused locally - `runserver` serves static files itself.
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# This app has no user-uploaded files (Document content is stored as JSON in
+# the database), so no MEDIA_ROOT/MEDIA_URL is configured.
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# CORS - allow the local Vite dev server to call this API
-CORS_ALLOWED_ORIGINS = [
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
-]
+# CORS - the local Vite dev server is always allowed; production origins
+# (e.g. the Vercel frontend URL) are added via the environment.
+CORS_ALLOWED_ORIGINS = env_list(
+    'CORS_ALLOWED_ORIGINS',
+    default=['http://localhost:5173', 'http://127.0.0.1:5173'],
+)
+
+# Only needed once the backend is reachable at a real production hostname
+# (Django checks the Origin header on unsafe requests against this list).
+CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
+
+# Production-only hardening. Left off locally so `runserver` (plain HTTP)
+# keeps working without extra configuration.
+if not DEBUG:
+    # PythonAnywhere (and most PaaS hosts) terminate TLS at a proxy and
+    # forward plain HTTP with this header, so Django needs it to correctly
+    # detect HTTPS requests (used by SECURE_SSL_REDIRECT and CSRF checks).
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = env_bool('SECURE_SSL_REDIRECT', True)
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # Left at 0 (off) rather than guessed: HSTS is cached by browsers and a
+    # wrong value on a not-yet-live host can lock it out of plain HTTP for
+    # a long time. Enable via env once the production domain is confirmed.
+    SECURE_HSTS_SECONDS = int(os.environ.get('SECURE_HSTS_SECONDS', 0))

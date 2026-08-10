@@ -10,10 +10,15 @@ Backend (Django, port 8000):
 
 ```bash
 cd backend
+../venv/Scripts/pip install -r requirements.txt
 ../venv/Scripts/python manage.py migrate
 ../venv/Scripts/python manage.py seed_demo_users
 ../venv/Scripts/python manage.py runserver
 ```
+
+No `.env` file is required for local development — SQLite, `DEBUG=True`, and
+the Vite dev-server CORS origins are all sensible built-in defaults. See
+**Environment variables** below if you want to override anything locally.
 
 Frontend (Vite/React, port 5173):
 
@@ -24,8 +29,57 @@ npm run dev
 ```
 
 Open `http://localhost:5173`. CORS is pre-configured for `localhost:5173`; if
-Vite picks a different port, add it to `CORS_ALLOWED_ORIGINS` in
-`backend/ajaiadoc/settings.py`.
+Vite picks a different port, either add it to `CORS_ALLOWED_ORIGINS` in
+`backend/.env` (see below) or fall back to editing
+`backend/ajaiadoc/settings.py` directly.
+
+## Environment variables
+
+Configuration lives in environment variables so the same codebase runs
+locally and in production without code changes. Copy `backend/.env.example`
+to `backend/.env` to override any of them locally — every variable is
+optional and has a development-friendly default:
+
+| Variable | Local default | Used for |
+| --- | --- | --- |
+| `SECRET_KEY` | insecure dev key (checked into settings.py) | Django's cryptographic signing |
+| `DEBUG` | `True` | Django debug mode / error pages |
+| `ALLOWED_HOSTS` | `[]` (fine under `DEBUG=True`, which auto-allows localhost) | hosts Django will serve |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | frontend origins allowed to call the API |
+| `CSRF_TRUSTED_ORIGINS` | `[]` | origins trusted for unsafe (POST/PUT/DELETE) requests |
+| `SECURE_SSL_REDIRECT` | n/a while `DEBUG=True` | redirect HTTP→HTTPS in production |
+| `SECURE_HSTS_SECONDS` | n/a while `DEBUG=True` | HTTP Strict Transport Security duration |
+
+`backend/.env` is git-ignored and must never be committed — see
+`backend/.env.example` for the template.
+
+## Deployment (prepared, not yet live)
+
+The intended architecture is **React → Vercel**, **Django → PythonAnywhere**,
+with **SQLite in both development and production** (no separate production
+database service is used). To deploy the backend to PythonAnywhere:
+
+1. Push this repo (already done) and pull it on PythonAnywhere, or upload it.
+2. Create a virtualenv there and `pip install -r backend/requirements.txt`.
+3. In the PythonAnywhere dashboard, set environment variables (or edit the
+   WSGI file to set them before importing Django) for at least: `SECRET_KEY`
+   (a real generated value), `DEBUG=False`, and `ALLOWED_HOSTS` (your
+   `*.pythonanywhere.com` domain). Once the Vercel frontend URL is known, add
+   it to `CORS_ALLOWED_ORIGINS`, and add the PythonAnywhere HTTPS URL to
+   `CSRF_TRUSTED_ORIGINS`.
+4. Run `python manage.py migrate` and `python manage.py seed_demo_users` on
+   PythonAnywhere (SQLite ships with the filesystem, so this creates a fresh
+   production database file there).
+5. Run `python manage.py collectstatic --noinput` and point PythonAnywhere's
+   static files mapping (`/static/` → `backend/staticfiles`) at the result.
+6. Point the PythonAnywhere WSGI config at `ajaiadoc.wsgi.application`
+   (`backend/ajaiadoc/wsgi.py`) — no changes were needed there.
+7. Update the frontend's `API_BASE` (`frontend/frontend/src/api/client.js`)
+   to the PythonAnywhere URL once it exists, and set `CORS_ALLOWED_ORIGINS`
+   accordingly on the backend.
+
+No deployment has been performed — this section only documents the manual
+steps once we're ready.
 
 ## Demo users
 
