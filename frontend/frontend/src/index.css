@@ -1,0 +1,89 @@
+:root {
+  --bg: #faf9f6;
+  --surface: #ffffff;
+  --surface-hover: #f1efe9;
+  --border: #e6e2d9;
+  --border-strong: #d8d3c6;
+
+  --text: #211f1a;
+  --text-secondary: #6f6b60;
+  --text-tertiary: #a49e8f;
+
+  --accent: #146356;
+  --accent-hover: #0f4e44;
+  --accent-soft: rgba(20, 99, 86, 0.08);
+  --accent-soft-strong: rgba(20, 99, 86, 0.16);
+
+  --danger: #ac2b1e;
+  --danger-soft: rgba(172, 43, 30, 0.08);
+
+  --shadow-sm: 0 1px 2px rgba(24, 20, 12, 0.05);
+  --shadow-md: 0 8px 24px rgba(24, 20, 12, 0.08);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+
+  --sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto, Helvetica, Arial,
+    sans-serif;
+
+  font: 15px/1.5 var(--sans);
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The writing surface shows focus via its text caret, like any document
+   editor — a box around the whole page would look like a form field. */
+.editor-content:focus-visible {
+  outline: none;
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

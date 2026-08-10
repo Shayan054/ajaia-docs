@@ -1,0 +1,35 @@
+# --- Python / Django (backend) ---
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.sqlite3
+backend/db.sqlite3
+staticfiles/
+media/
+
+# --- Node / React (frontend) ---
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# --- Env / secrets ---
+.env
+.env.local
+.env.*.local
+
+# --- Editor / OS ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# --- Tooling-local config ---
+.claude/settings.local.json
