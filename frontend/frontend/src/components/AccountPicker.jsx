@@ -22,7 +22,6 @@ export default function AccountPicker({ onSelect }) {
       <div className="account-picker__card">
         <span className="sidebar__logo account-picker__logo">A</span>
         <h1>Choose account</h1>
-        <p>Pick a demo user to continue. This is a lightweight dev sign-in, not production auth.</p>
 
         <div className="account-picker__list">
           {DEMO_USERS.map((user) => (

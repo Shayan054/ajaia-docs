@@ -137,6 +137,14 @@ export const ImportIcon = (props) => (
   </svg>
 )
 
+export const DownloadIcon = (props) => (
+  <svg {...base} {...props}>
+    <path d="M12 3v10" />
+    <path d="M8 9l4 4 4-4" />
+    <path d="M5 19h14" />
+  </svg>
+)
+
 export const RefreshIcon = (props) => (
   <svg {...base} {...props}>
     <path d="M3.5 12a8.5 8.5 0 0 1 14.6-5.9M20.5 12a8.5 8.5 0 0 1-14.6 5.9" />

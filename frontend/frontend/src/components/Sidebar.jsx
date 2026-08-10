@@ -99,7 +99,7 @@ export default function Sidebar({
     <aside className="sidebar">
       <div className="sidebar__brand">
         <span className="sidebar__logo">A</span>
-        <span className="sidebar__product">Ajaia</span>
+        <span className="sidebar__product">Ajaia Doc</span>
       </div>
 
       <div className="sidebar__actions">

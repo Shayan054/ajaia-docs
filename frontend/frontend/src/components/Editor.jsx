@@ -6,7 +6,8 @@ import Toolbar from './Toolbar'
 import ShareModal from './ShareModal'
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback'
 import { updateDocument, ApiError } from '../api/client'
-import { AlertIcon, ShareIcon, SpinnerIcon } from './Icons'
+import { exportDocumentAsMarkdown } from '../utils/markdownExport'
+import { AlertIcon, DownloadIcon, ShareIcon, SpinnerIcon } from './Icons'
 
 const AUTOSAVE_DELAY = 800
 
@@ -63,6 +64,18 @@ export default function DocumentEditor({ doc, currentUser, onSaved, onError }) {
     debouncedSave()
   }
 
+  const handleExport = () => {
+    try {
+      // Export what's currently on screen, including edits not yet saved.
+      exportDocumentAsMarkdown({
+        title: titleRef.current,
+        content: editor ? editor.getJSON() : doc.content,
+      })
+    } catch {
+      onError('Could not export the document to Markdown.')
+    }
+  }
+
   return (
     <div className="editor-page">
       <header className="editor-header">
@@ -73,6 +86,9 @@ export default function DocumentEditor({ doc, currentUser, onSaved, onError }) {
           placeholder="Untitled Document"
           aria-label="Document title"
         />
+        <button type="button" className="share-btn" onClick={handleExport} title="Export this document as Markdown">
+          <DownloadIcon /> Export
+        </button>
         {isOwner && (
           <button type="button" className="share-btn" onClick={() => setSharing(true)}>
             <ShareIcon /> Share

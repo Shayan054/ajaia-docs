@@ -1,9 +1,13 @@
 :root {
-  --bg: #faf9f6;
+  /* Three-tier surface system for visual depth: --sidebar-bg (recessed
+     panel) sits a touch deeper than --bg (workspace canvas), which in turn
+     sits behind --surface (white "paper" - the editor and modals). */
+  --sidebar-bg: #edece4;
+  --bg: #f5f4ef;
   --surface: #ffffff;
-  --surface-hover: #f1efe9;
-  --border: #e6e2d9;
-  --border-strong: #d8d3c6;
+  --surface-hover: #e9e6da;
+  --border: #ddd8cc;
+  --border-strong: #c9c2ae;
 
   --text: #211f1a;
   --text-secondary: #6f6b60;
@@ -17,8 +21,8 @@
   --danger: #ac2b1e;
   --danger-soft: rgba(172, 43, 30, 0.08);
 
-  --shadow-sm: 0 1px 2px rgba(24, 20, 12, 0.05);
-  --shadow-md: 0 8px 24px rgba(24, 20, 12, 0.08);
+  --shadow-sm: 0 1px 2px rgba(24, 20, 12, 0.06);
+  --shadow-md: 0 8px 24px rgba(24, 20, 12, 0.1);
 
   --radius-sm: 6px;
   --radius-md: 8px;
